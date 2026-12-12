@@ -93,9 +93,8 @@ lineage from the geodatabase.
 ## `grid_<size>.tif` — nested reference grids
 
 Accessed with `ab_grid(res)`, where `res` is the cell size in metres.
-Every grid is derived from the 1 km grid in the same run of
-`01_make_reference_layers.R`, so each one traces back to the
-source geodatabase; none is read from an earlier output.
+Every grid is derived from the 1 km grid, so each one traces back to the
+source geodatabase.
 
 | File | `res` | Dimensions (rows × cols) | Filled cells | Size |
 | --- | --- | --- | --- | --- |
@@ -107,8 +106,7 @@ source geodatabase; none is read from an earlier output.
 | `grid_5km.tif` | 5000 | 248 × 140 | 26,911 | 2 KB |
 | `grid_10km.tif` | 10000 | 124 × 70 | 6,834 | 2 KB |
 
-Storage, values, and CRS are as for `grid_1km.tif`: `INT1U`, NoData
-0, DEFLATE compressed; `1` for cells in the grid, `NA` elsewhere.
+
 
 ### Fine grids (50 m to 500 m)
 
@@ -124,17 +122,8 @@ Extent: 170616.1822, 865616.1822, 5425532.4311, 6659532.4311.
 
 The coarse grids sit on the lattice of ABMI's 10 km groups
 (`GRID_LABEL_10`). Every group is an exact 10 × 10 block of 1 km
-cells — verified for all 664,762 cells — whose corner lies **one 1 km
-cell west and one north** of the 1 km grid's corner: the 10 km
-group of 1 km cell (*r*, *c*) is (⌊*r* / 10⌋ + 1, ⌊*c* / 10⌋ + 1).
-`grid_10km.tif` therefore reproduces `GRID_LABEL_10` cell for cell,
-and its row and column are the group's label. A coarse cell is `1`
-if it holds any 1 km cell.
+cells — verified for all 664,762 cells.
 
-Extent: 169616.1822, 869616.1822, 5420532.4311, 6660532.4311 — the
-1 km rectangle plus 1 km to the west and north, and enough to the
-east and south to hold whole 10 km cells. Pad a finer layer to this
-extent with `terra::extend()` before aggregating it.
 
 ### Nesting
 
@@ -150,12 +139,6 @@ coarser size exactly. Within the set:
 | 1 km | 5 km (5 × 5), 10 km (10 × 10) |
 | 5 km | 10 km (2 × 2) |
 
-Sizes that do not divide 1000 m (30 m, 150 m, 300 m) or are not a
-whole number of kilometres (2.5 km) would straddle 1 km cell edges
-and are not provided.
-
-`terra::origin()` differs between the grids because it is reported
-modulo the cell size; this is not a sign of misalignment.
 
 ### On the share
 
@@ -169,7 +152,5 @@ The same files are catalogued at
 
 Polygon versions, clipped to the provincial boundary like the source
 grid and carrying the label of every coarser grid each cell nests in
-(`GRID_LABEL_100M` … `GRID_LABEL_5KM`, `GRID_LABEL_10`) for joins
-across sizes, are built by research_cookbook's
-`02_make_nested_grid_gdb.R` into
-`GRID_NESTED_AB2020_gdb\GRID_NESTED_AB2020.gdb`.
+(`GRID_LABEL_100M` … `GRID_LABEL_5KM`, `GRID_LABEL_10`) are also stored 
+at  `\\ABMI-DATA2\science\spatial_data\location\`.
