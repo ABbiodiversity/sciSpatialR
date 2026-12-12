@@ -2,38 +2,88 @@
 % Please edit documentation in R/reference.R
 \name{ab_grid}
 \alias{ab_grid}
-\title{ABMI 1 km reference grid}
+\title{ABMI reference grids, 50 m to 10 km}
 \usage{
-ab_grid()
+ab_grid(res = 1000)
+}
+\arguments{
+\item{res}{Numeric; cell size in metres.  One of 50, 100, 250,
+500, 1000 (default), 5000, or 10000.}
 }
 \value{
-A \code{SpatRaster} with a single layer named \code{grid_1km}.
+A \code{SpatRaster} with a single layer named after the grid,
+e.g. \code{grid_1km} or \code{grid_250m}.
 }
 \description{
-Returns the ABMI 1 km reference grid for Alberta as a template
-\code{SpatRaster}: 1234 rows by 695 columns of 1000 m cells in
-\code{\link[=ab_crs]{ab_crs()}}.  Cells belonging to the grid (those covering Alberta)
-hold the value 1; cells outside the province are \code{NA}.
+Returns an Alberta reference grid as a template \code{SpatRaster} in
+\code{\link[=ab_crs]{ab_crs()}}.  The default is the ABMI 1 km grid: 1234 rows by 695
+columns of 1000 m cells.  Cells belonging to the grid hold the
+value 1; cells outside it are \code{NA}.
 }
 \details{
-This is the default reference grid for \code{\link[=check_alignment]{check_alignment()}},
-\code{\link[=resample_to_grid]{resample_to_grid()}}, and \code{\link[=harmonize_crs]{harmonize_crs()}}, so harmonized
-layers share one CRS, extent, resolution, and origin by default.
+The 1 km grid is the default reference grid for
+\code{\link[=check_alignment]{check_alignment()}}, \code{\link[=resample_to_grid]{resample_to_grid()}}, and \code{\link[=harmonize_crs]{harmonize_crs()}},
+so harmonized layers share one CRS, extent, resolution, and
+origin by default.  Pass any other grid as their \code{ref} (or
+\code{raster}) argument, e.g. \code{resample_to_grid(x, ref = ab_grid(250))}.
 
-The template is snapped to the lattice of the source grid
+The 1 km template is snapped to the lattice of the source grid
 polygons, so a cell's raster row and column reproduce its source
 \code{GRID_LABEL} (\code{"<row>_<col>"}, row 1 at the north edge, column 1
 at the west edge).
 }
+\section{Nesting}{
+
+Every grid nests exactly in every coarser grid whose cell size
+it divides, so layers on different grids stack after a plain
+\code{\link[terra:aggregate]{terra::aggregate()}}, with no resampling:\tabular{ll}{
+   Cell \tab Nests in \cr
+   50 m \tab 100 m, 250 m, 500 m, 1 km, 5 km, 10 km \cr
+   100 m \tab 500 m, 1 km, 5 km, 10 km (not 250 m) \cr
+   250 m \tab 500 m, 1 km, 5 km, 10 km \cr
+   500 m \tab 1 km, 5 km, 10 km \cr
+   1 km \tab 5 km, 10 km \cr
+   5 km \tab 10 km \cr
+}
+
+
+Grids of 1 km and finer share the 1 km grid's extent and
+north-west corner, and a fine cell is 1 wherever its 1 km parent
+is.  The 5 km and 10 km grids sit on the lattice of ABMI's 10 km
+groups (\code{GRID_LABEL_10} in the source geodatabase), whose corner
+lies 1 km west and 1 km north of the 1 km corner, so the 10 km
+grid reproduces those groups cell for cell.  Their extent is
+therefore wider than the 1 km grid's (70 x 124 cells of 10 km);
+pad a fine layer to it with \code{\link[terra:extend]{terra::extend()}} before aggregating.
+A coarse cell is 1 if it holds any 1 km cell.
+
+\code{\link[terra:origin]{terra::origin()}} differs between grids because it is reported
+modulo the cell size; it is not a sign of misalignment.
+
+The same grids, as polygons clipped to the provincial boundary
+and carrying every coarser grid's label for attribute joins, are
+held on the ABMI science share in
+\code{spatial_data/location/GRID_NESTED_AB2020_gdb}.
+}
+
 \examples{
 \dontrun{
 ref <- ab_grid()
 terra::res(ref)
 terra::ext(ref)
+
+# A 250 m layer stacks on the 1 km grid after aggregation
+fine <- ab_grid(250)
+terra::compareGeom(terra::aggregate(fine, 4), ref)
+
+# Coarse grids: pad first, then aggregate
+grid_10km <- ab_grid(10000)
+padded <- terra::extend(ref, terra::ext(grid_10km))
+terra::compareGeom(terra::aggregate(padded, 10), grid_10km)
 }
 
 }
 \seealso{
-\code{\link[=resample_to_grid]{resample_to_grid()}} to harmonize a layer onto this
-grid; \code{\link[=check_alignment]{check_alignment()}} to test a layer against it.
+\code{\link[=resample_to_grid]{resample_to_grid()}} to harmonize a layer onto a grid;
+\code{\link[=check_alignment]{check_alignment()}} to test a layer against one.
 }

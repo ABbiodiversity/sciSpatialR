@@ -50,6 +50,86 @@ test_that("ab_grid covers the 664,762 cells of the source grid", {
   expect_setequal(unique(values(ref, na.rm = TRUE)), 1)
 })
 
+test_that("ab_grid returns every nested grid at its resolution", {
+  skip_if_not_installed("terra")
+  library(terra)
+
+  sizes <- c(50, 100, 250, 500, 1000, 5000, 10000)
+  bands <- c(
+    "grid_50m", "grid_100m", "grid_250m", "grid_500m",
+    "grid_1km", "grid_5km", "grid_10km"
+  )
+  for (k in seq_along(sizes)) {
+    r <- ab_grid(sizes[k])
+    expect_s4_class(r, "SpatRaster")
+    expect_equal(names(r), bands[k])
+    expect_equal(res(r), c(sizes[k], sizes[k]))
+    expect_true(same.crs(r, ab_crs()))
+  }
+})
+
+test_that("fine grids share the 1 km extent and aggregate to it", {
+  skip_if_not_installed("terra")
+  library(terra)
+
+  ref <- ab_grid()
+  for (size in c(100, 250, 500)) {
+    fine <- ab_grid(size)
+    f <- 1000 / size
+    expect_equal(as.vector(ext(fine)), as.vector(ext(ref)))
+    expect_equal(
+      unname(global(fine, "notNA")[[1]]),
+      f^2 * 664762
+    )
+    agg <- aggregate(fine, f, fun = "max", na.rm = TRUE)
+    expect_true(compareGeom(agg, ref))
+    expect_equal(
+      unname(global(agg, "notNA")[[1]]),
+      664762
+    )
+  }
+})
+
+test_that("coarse grids sit on the ABMI 10 km lattice", {
+  skip_if_not_installed("terra")
+  library(terra)
+
+  ref <- ab_grid()
+  grid_5km <- ab_grid(5000)
+  grid_10km <- ab_grid(10000)
+
+  # The 10 km corner lies one 1 km cell west and north of the 1 km
+  # corner, matching ABMI's GRID_LABEL_10 groups.
+  e <- as.vector(ext(grid_10km))
+  expect_equal(e[["xmin"]], xmin(ref) - 1000, tolerance = 1e-6)
+  expect_equal(e[["ymax"]], ymax(ref) + 1000, tolerance = 1e-6)
+  expect_equal(dim(grid_10km)[1:2], c(124L, 70L))
+  expect_equal(as.vector(ext(grid_5km)), e)
+  expect_equal(unname(global(grid_10km, "notNA")[[1]]), 6834)
+
+  padded <- extend(ref, ext(grid_10km))
+  for (r in list(grid_5km, grid_10km)) {
+    agg <- aggregate(
+      padded, res(r)[1] / 1000,
+      fun = "max", na.rm = TRUE
+    )
+    expect_true(compareGeom(agg, r))
+    expect_equal(
+      global(agg, "notNA")[[1]],
+      global(r, "notNA")[[1]]
+    )
+  }
+  agg_5km <- aggregate(grid_5km, 2, fun = "max", na.rm = TRUE)
+  expect_true(compareGeom(agg_5km, grid_10km))
+})
+
+test_that("ab_grid rejects sizes that do not nest", {
+  expect_error(ab_grid(30), "must be one of")
+  expect_error(ab_grid(c(250, 500)), "must be one of")
+  expect_error(ab_grid("250"), "must be one of")
+  expect_error(ab_grid(NA), "must be one of")
+})
+
 test_that("ab_grid contains the Alberta boundary", {
   skip_if_not_installed("terra")
   library(terra)

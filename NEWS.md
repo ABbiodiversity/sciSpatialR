@@ -1,5 +1,26 @@
 # sciSpatialR (development version)
 
+## Reference layers
+
+* `ab_grid()` gains a `res` argument and now returns nested
+  reference grids at 50, 100, 250, and 500 m and at 5 and 10 km, as
+  well as the default 1 km grid. Each grid nests exactly in every
+  coarser grid whose cell size it divides, so layers on different
+  grids stack after a plain `terra::aggregate()` with no
+  resampling; 100 m does not nest in 250 m. The fine grids share the
+  1 km extent and inherit membership from their 1 km cell. The 5 and
+  10 km grids sit on the lattice of ABMI's 10 km groups
+  (`GRID_LABEL_10`), one 1 km cell west and north of the 1 km grid,
+  so the 10 km grid reproduces those groups cell for cell. The
+  default remains 1 km, so no harmonization default changes.
+
+* The build scripts live outside the package, in
+  `scripts/r/reference_grids/` of the research_cookbook repository:
+  they build every grid from the source geodatabase, copy each to
+  the ABMI share, build clipped polygon versions carrying the label
+  of every coarser grid, and test every output against expectations
+  re-derived from the source. Only the generated layers ship here.
+
 ## Catalogue
 
 * New `download_layer()` copies a catalogued layer from the share to a
