@@ -253,7 +253,7 @@ download_layer <- function(
   if (isTRUE(dry_run)) {
     if (!isTRUE(quiet)) {
       message(
-        "Dry run — nothing was written.\n",
+        "Dry run \u2014 nothing was written.\n",
         .plural(sum(keep), "file"),
         " (",
         .fmt_bytes(sum(plan$bytes[keep], na.rm = TRUE)),

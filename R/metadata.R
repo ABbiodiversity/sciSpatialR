@@ -626,7 +626,7 @@ read_metadata <- function(path) {
 #' @noRd
 .clean_value <- function(x) {
   x <- gsub("\\*\\*|__", "", x)
-  x <- sub("^\\s*[-*•]\\s+", "", x)
+  x <- sub("^\\s*[-*\u2022]\\s+", "", x)
   .squish(x)
 }
 
@@ -898,7 +898,7 @@ print.sciSpatial_metadata <- function(x, ...) {
   if (is.na(x)) {
     return(NA_character_)
   }
-  if (nchar(x) <= n) x else paste0(substr(x, 1, n - 1), "…")
+  if (nchar(x) <= n) x else paste0(substr(x, 1, n - 1), "\u2026")
 }
 
 
@@ -915,7 +915,7 @@ print.sciSpatial_metadata <- function(x, ...) {
   if (nchar(x) <= n) {
     return(x)
   }
-  paste0("…", substr(x, nchar(x) - n + 2, nchar(x)))
+  paste0("\u2026", substr(x, nchar(x) - n + 2, nchar(x)))
 }
 
 

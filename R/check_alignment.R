@@ -75,7 +75,7 @@ check_alignment <- function(x,
     if (crs_ok) {
       message("CRS: OK")
     } else {
-      message("CRS: MISMATCH — x and ref have different CRS.")
+      message("CRS: MISMATCH \u2014 x and ref have different CRS.")
     }
   }
 

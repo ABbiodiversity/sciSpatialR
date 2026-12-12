@@ -153,7 +153,7 @@ resample_to_grid <- function(x,
     method <- chosen$method
     if (!quiet) {
       message(
-        "resample_to_grid(): method = \"", method, "\" — ",
+        "resample_to_grid(): method = \"", method, "\" \u2014 ",
         chosen$reason
       )
     }
@@ -245,7 +245,7 @@ resample_method_auto <- function(x, ref, tol = 1e-6) {
   # are near 1; the counts carry it when they are large.  Report
   # both.  Units are left off because `ref` need not be projected.
   res_txt <- paste0(
-    fmt_res(terra::res(x)), " → ", fmt_res(terra::res(ref))
+    fmt_res(terra::res(x)), " \u2192 ", fmt_res(terra::res(ref))
   )
   cells_in  <- fmt_count(ratio, "input cell")
   cells_out <- fmt_count(1 / ratio, "output cell")
