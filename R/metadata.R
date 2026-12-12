@@ -270,7 +270,7 @@ read_metadata <- function(path) {
 
   # The byte read keeps any BOM, and readmes arrive with either line
   # ending, so both are handled before the parser sees a line.
-  strsplit(sub("^﻿", "", txt), "\r\n|\n|\r")[[1]]
+  strsplit(sub("^\ufeff", "", txt), "\r\n|\n|\r")[[1]]
 }
 
 
@@ -439,7 +439,7 @@ read_metadata <- function(path) {
 #'   (character vector).
 #' @noRd
 .parse_metadata_lines <- function(lines) {
-  lines <- sub("^﻿", "", lines)
+  lines <- sub("^\ufeff", "", lines)
   lines <- gsub("\t", "    ", lines, fixed = TRUE)
 
   fields   <- list()
