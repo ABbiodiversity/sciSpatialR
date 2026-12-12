@@ -55,7 +55,7 @@ Full function reference and vignettes are published at
 |---|---|---|
 | Reference Layers | `ab_crs()` | Default CRS for Alberta workflows (`EPSG:3400`) |
 | Reference Layers | `ab_boundary()` | Alberta provincial boundary; default bound for masking |
-| Reference Layers | `ab_grid()` | ABMI 1 km reference grid; default target for harmonization |
+| Reference Layers | `ab_grid()` | ABMI 1 km reference grid, the default target for harmonization, and nested grids from 50 m to 10 km |
 | Input and Validation | `check_alignment()` | Test CRS, extent, resolution, and origin congruence against a reference grid |
 | Inspection | `raster_stats()` | Per-layer cell counts, missingness, and value summaries |
 | Inspection | `plot_raster()` | Quick-look ggplot map with a quantile-stretched colour scale and boundary overlay |
@@ -101,6 +101,7 @@ unless a caller opts out.
 | `ab_crs()` | `"EPSG:3400"` — the default CRS |
 | `ab_boundary()` | Alberta provincial boundary (2020 revision), one dissolved polygon |
 | `ab_grid()` | ABMI 1 km reference grid, 1234 × 695 cells of 1000 m |
+| `ab_grid(res)` | Nested grids at `res` = 50, 100, 250, 500, 5000, or 10000 m |
 
 ```r
 library(sciSpatialR)
@@ -120,11 +121,16 @@ resample_to_grid(my_raster, ref = my_own_grid)
 
 The grid is stored as a raster template snapped to the lattice of
 the source polygons, so a cell's row and column reproduce its source
-`GRID_LABEL`. Provenance, exact geometry, and caveats are documented
+`GRID_LABEL`. The nested grids are derived from it and nest
+exactly, so layers on different grids stack after a plain
+`terra::aggregate()`; the 10 km grid reproduces ABMI's
+`GRID_LABEL_10` groups. 100 m does not nest in 250 m. Provenance,
+exact geometry, the nesting table, and caveats are documented
 in [`inst/extdata/README.md`](inst/extdata/README.md); both layers
-are rebuilt by
-[`data-raw/make_reference_layers.R`](data-raw/make_reference_layers.R),
-which needs access to the ABMI science share.
+are rebuilt by the scripts in
+[`scripts/r/reference_grids/`](https://github.com/bgcasey/research_cookbook/tree/main/scripts/r/reference_grids)
+of the research_cookbook repository, which need access to the ABMI
+science share.
 
 The reference layers, `check_alignment()`, and the harmonization
 functions are walked through with worked examples in the

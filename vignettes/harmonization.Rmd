@@ -110,6 +110,34 @@ should go back to the source polygons on the share. Provenance for
 both layers is in
 [`inst/extdata/README.md`](https://github.com/ABbiodiversity/sciSpatialR/blob/main/inst/extdata/README.md).
 
+### Nested grids
+
+`ab_grid(res)` also returns grids at 50, 100, 250, and 500 m and at
+5 and 10 km. They nest: each cell of a finer grid lies wholly inside
+one cell of every coarser grid whose size it divides, so layers
+harmonized to different grids stack after a plain `aggregate()`,
+with no resampling. A 250 m layer lands exactly on the 1 km grid:
+
+```{r}
+grid_250m <- ab_grid(250)
+compareGeom(aggregate(grid_250m, 4), ref)
+```
+
+The fine grids share the 1 km extent. The 5 and 10 km grids sit on
+the lattice of ABMI's 10 km groups (`GRID_LABEL_10`), which starts
+one 1 km cell west and north of the 1 km grid, so their extent is a
+little wider. Pad a finer layer to it before aggregating:
+
+```{r}
+grid_10km <- ab_grid(10000)
+padded <- extend(ref, ext(grid_10km))
+compareGeom(aggregate(padded, 10), grid_10km)
+```
+
+Not every pair nests: 100 m cells straddle 250 m edges
+(250 / 100 = 2.5), so those two meet only at 500 m or coarser. The
+full nesting table is in `?ab_grid`.
+
 ### `ab_boundary()`
 
 The 2020 provincial boundary as one dissolved polygon, in the same

@@ -24,7 +24,8 @@
 #'
 #' * [ab_crs()] — default CRS, `"EPSG:3400"`
 #' * [ab_boundary()] — Alberta provincial boundary (2020 revision)
-#' * [ab_grid()] — ABMI 1 km reference grid, 1234 x 695 cells
+#' * [ab_grid()] — ABMI 1 km reference grid, 1234 x 695 cells, and
+#'   nested grids from 50 m to 10 km via `ab_grid(res)`
 #'
 #' @section Input and Validation:
 #' * [check_alignment()] — test CRS, extent, resolution, and origin
