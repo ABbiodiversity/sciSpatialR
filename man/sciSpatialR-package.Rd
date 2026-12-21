@@ -23,7 +23,7 @@ caller opts out.
 \item \code{\link[=ab_crs]{ab_crs()}} — default CRS, \code{"EPSG:3400"}
 \item \code{\link[=ab_boundary]{ab_boundary()}} — Alberta provincial boundary (2020 revision)
 \item \code{\link[=ab_grid]{ab_grid()}} — ABMI 1 km reference grid, 1234 x 695 cells, and
-nested grids from 50 m to 10 km via \code{ab_grid(res)}
+nested grids from 250 m to 10 km via \code{ab_grid(res)}
 }
 }
 

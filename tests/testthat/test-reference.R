@@ -54,10 +54,9 @@ test_that("ab_grid returns every nested grid at its resolution", {
   skip_if_not_installed("terra")
   library(terra)
 
-  sizes <- c(50, 100, 250, 500, 1000, 5000, 10000)
+  sizes <- c(250, 500, 1000, 5000, 10000)
   bands <- c(
-    "grid_50m", "grid_100m", "grid_250m", "grid_500m",
-    "grid_1km", "grid_5km", "grid_10km"
+    "grid_250m", "grid_500m", "grid_1km", "grid_5km", "grid_10km"
   )
   for (k in seq_along(sizes)) {
     r <- ab_grid(sizes[k])
@@ -73,7 +72,7 @@ test_that("fine grids share the 1 km extent and aggregate to it", {
   library(terra)
 
   ref <- ab_grid()
-  for (size in c(100, 250, 500)) {
+  for (size in c(250, 500)) {
     fine <- ab_grid(size)
     f <- 1000 / size
     expect_equal(as.vector(ext(fine)), as.vector(ext(ref)))
@@ -125,6 +124,8 @@ test_that("coarse grids sit on the ABMI 10 km lattice", {
 
 test_that("ab_grid rejects sizes that do not nest", {
   expect_error(ab_grid(30), "must be one of")
+  expect_error(ab_grid(50), "must be one of")
+  expect_error(ab_grid(100), "must be one of")
   expect_error(ab_grid(c(250, 500)), "must be one of")
   expect_error(ab_grid("250"), "must be one of")
   expect_error(ab_grid(NA), "must be one of")

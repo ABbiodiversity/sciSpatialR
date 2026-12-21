@@ -3,11 +3,10 @@
 ## Reference layers
 
 * `ab_grid()` gains a `res` argument and now returns nested
-  reference grids at 50, 100, 250, and 500 m and at 5 and 10 km, as
-  well as the default 1 km grid. Each grid nests exactly in every
-  coarser grid whose cell size it divides, so layers on different
-  grids stack after a plain `terra::aggregate()` with no
-  resampling; 100 m does not nest in 250 m. The fine grids share the
+  reference grids at 250 and 500 m and at 5 and 10 km, as well as
+  the default 1 km grid. Each grid nests exactly in every coarser
+  grid, so layers on different grids stack after a plain
+  `terra::aggregate()` with no resampling. The fine grids share the
   1 km extent and inherit membership from their 1 km cell. The 5 and
   10 km grids sit on the lattice of ABMI's 10 km groups
   (`GRID_LABEL_10`), one 1 km cell west and north of the 1 km grid,

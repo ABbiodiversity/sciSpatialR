@@ -98,8 +98,6 @@ source geodatabase.
 
 | File | `res` | Dimensions (rows × cols) | Filled cells | Size |
 | --- | --- | --- | --- | --- |
-| `grid_50m.tif` | 50 | 24680 × 13900 | 265,904,800 | 1.3 MB |
-| `grid_100m.tif` | 100 | 12340 × 6950 | 66,476,200 | 343 KB |
 | `grid_250m.tif` | 250 | 4936 × 2780 | 10,636,192 | 60 KB |
 | `grid_500m.tif` | 500 | 2468 × 1390 | 2,659,048 | 18 KB |
 | `grid_1km.tif` | 1000 | 1234 × 695 | 664,762 | 7 KB |
@@ -108,7 +106,7 @@ source geodatabase.
 
 
 
-### Fine grids (50 m to 500 m)
+### Fine grids (250 m, 500 m)
 
 Each 1 km cell is split into whole cells (`terra::disagg()`), so the
 fine grids share the 1 km extent and north-west corner, and a fine
@@ -127,13 +125,10 @@ cells — verified for all 664,762 cells.
 
 ### Nesting
 
-A grid nests in a coarser one only when its cell size divides the
-coarser size exactly. Within the set:
+Every grid in the set nests exactly in every coarser one:
 
 | Cell | Nests in |
 | --- | --- |
-| 50 m | 100 m (2 × 2), 250 m (5 × 5), 500 m, 1 km, 5 km, 10 km |
-| 100 m | 500 m (5 × 5), 1 km, 5 km, 10 km — **not** 250 m (250 / 100 = 2.5) |
 | 250 m | 500 m (2 × 2), 1 km (4 × 4), 5 km, 10 km |
 | 500 m | 1 km (2 × 2), 5 km, 10 km |
 | 1 km | 5 km (5 × 5), 10 km (10 × 10) |
@@ -144,7 +139,6 @@ coarser size exactly. Within the set:
 
 The same files are catalogued at
 `\\ABMI-DATA2\science\spatial_data\location\` as
-`GRID50M_AB2020_raster`, `GRID100M_AB2020_raster`,
 `GRID250M_AB2020_raster`, `GRID500M_AB2020_raster`,
 `GRID5KM_AB2020_raster`, and `GRID10KM_AB2020_raster`, each holding
 `<name>.tif` (byte-identical to the packaged file) and a

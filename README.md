@@ -55,7 +55,7 @@ Full function reference and vignettes are published at
 |---|---|---|
 | Reference Layers | `ab_crs()` | Default CRS for Alberta workflows (`EPSG:3400`) |
 | Reference Layers | `ab_boundary()` | Alberta provincial boundary; default bound for masking |
-| Reference Layers | `ab_grid()` | ABMI 1 km reference grid, the default target for harmonization, and nested grids from 50 m to 10 km |
+| Reference Layers | `ab_grid()` | ABMI 1 km reference grid, the default target for harmonization, and nested grids from 250 m to 10 km |
 | Input and Validation | `check_alignment()` | Test CRS, extent, resolution, and origin congruence against a reference grid |
 | Inspection | `raster_stats()` | Per-layer cell counts, missingness, and value summaries |
 | Inspection | `plot_raster()` | Quick-look ggplot map with a quantile-stretched colour scale and boundary overlay |
@@ -124,7 +124,7 @@ the source polygons, so a cell's row and column reproduce its source
 `GRID_LABEL`. The nested grids are derived from it and nest
 exactly, so layers on different grids stack after a plain
 `terra::aggregate()`; the 10 km grid reproduces ABMI's
-`GRID_LABEL_10` groups. 100 m does not nest in 250 m. Provenance,
+`GRID_LABEL_10` groups. Provenance,
 exact geometry, the nesting table, and caveats are documented
 in [`inst/extdata/README.md`](inst/extdata/README.md); both layers
 are rebuilt by the scripts in

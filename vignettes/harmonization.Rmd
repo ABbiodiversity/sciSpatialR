@@ -112,9 +112,9 @@ both layers is in
 
 ### Nested grids
 
-`ab_grid(res)` also returns grids at 50, 100, 250, and 500 m and at
-5 and 10 km. They nest: each cell of a finer grid lies wholly inside
-one cell of every coarser grid whose size it divides, so layers
+`ab_grid(res)` also returns grids at 250 and 500 m and at 5 and
+10 km. They nest: each cell of a finer grid lies wholly inside one
+cell of every coarser grid, so layers
 harmonized to different grids stack after a plain `aggregate()`,
 with no resampling. A 250 m layer lands exactly on the 1 km grid:
 
@@ -134,9 +134,7 @@ padded <- extend(ref, ext(grid_10km))
 compareGeom(aggregate(padded, 10), grid_10km)
 ```
 
-Not every pair nests: 100 m cells straddle 250 m edges
-(250 / 100 = 2.5), so those two meet only at 500 m or coarser. The
-full nesting table is in `?ab_grid`.
+The full nesting table is in `?ab_grid`.
 
 ### `ab_boundary()`
 

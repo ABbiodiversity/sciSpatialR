@@ -5,7 +5,7 @@
 # inputs:
 #   inst/extdata/alberta.gpkg - Alberta provincial boundary (2020)
 #   inst/extdata/grid_1km.tif - 1 km reference grid template
-#   inst/extdata/grid_{50m,100m,250m,500m,5km,10km}.tif - nested
+#   inst/extdata/grid_{250m,500m,5km,10km}.tif - nested
 #     reference grids derived from the 1 km grid
 # outputs: SpatVector boundary, SpatRaster grid, CRS string
 # notes:
@@ -72,7 +72,7 @@ ab_boundary <- function() {
 
 # 3. ab_grid ----------------------------------------------------
 
-#' ABMI reference grids, 50 m to 10 km
+#' ABMI reference grids, 250 m to 10 km
 #'
 #' Returns an Alberta reference grid as a template `SpatRaster` in
 #' [ab_crs()].  The default is the ABMI 1 km grid: 1234 rows by 695
@@ -97,8 +97,6 @@ ab_boundary <- function() {
 #'
 #' | Cell | Nests in |
 #' |---|---|
-#' | 50 m | 100 m, 250 m, 500 m, 1 km, 5 km, 10 km |
-#' | 100 m | 500 m, 1 km, 5 km, 10 km (not 250 m) |
 #' | 250 m | 500 m, 1 km, 5 km, 10 km |
 #' | 500 m | 1 km, 5 km, 10 km |
 #' | 1 km | 5 km, 10 km |
@@ -122,8 +120,8 @@ ab_boundary <- function() {
 #' held on the ABMI science share in
 #' `spatial_data/location/GRID_NESTED_AB2020_gdb`.
 #'
-#' @param res Numeric; cell size in metres.  One of 50, 100, 250,
-#'   500, 1000 (default), 5000, or 10000.
+#' @param res Numeric; cell size in metres.  One of 250, 500, 1000
+#'   (default), 5000, or 10000.
 #'
 #' @return A `SpatRaster` with a single layer named after the grid,
 #'   e.g. `grid_1km` or `grid_250m`.
@@ -161,11 +159,10 @@ ab_grid <- function(res = 1000) {
 #' @return A file name within `inst/extdata`.
 #' @noRd
 .grid_file <- function(res) {
-  sizes <- c(50, 100, 250, 500, 1000, 5000, 10000)
+  sizes <- c(250, 500, 1000, 5000, 10000)
   files <- c(
-    "grid_50m.tif", "grid_100m.tif", "grid_250m.tif",
-    "grid_500m.tif", "grid_1km.tif", "grid_5km.tif",
-    "grid_10km.tif"
+    "grid_250m.tif", "grid_500m.tif", "grid_1km.tif",
+    "grid_5km.tif", "grid_10km.tif"
   )
   if (!is.numeric(res) || length(res) != 1 || is.na(res) ||
       !res %in% sizes) {

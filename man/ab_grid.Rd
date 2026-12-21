@@ -2,13 +2,13 @@
 % Please edit documentation in R/reference.R
 \name{ab_grid}
 \alias{ab_grid}
-\title{ABMI reference grids, 50 m to 10 km}
+\title{ABMI reference grids, 250 m to 10 km}
 \usage{
 ab_grid(res = 1000)
 }
 \arguments{
-\item{res}{Numeric; cell size in metres.  One of 50, 100, 250,
-500, 1000 (default), 5000, or 10000.}
+\item{res}{Numeric; cell size in metres.  One of 250, 500, 1000
+(default), 5000, or 10000.}
 }
 \value{
 A \code{SpatRaster} with a single layer named after the grid,
@@ -38,8 +38,6 @@ Every grid nests exactly in every coarser grid whose cell size
 it divides, so layers on different grids stack after a plain
 \code{\link[terra:aggregate]{terra::aggregate()}}, with no resampling:\tabular{ll}{
    Cell \tab Nests in \cr
-   50 m \tab 100 m, 250 m, 500 m, 1 km, 5 km, 10 km \cr
-   100 m \tab 500 m, 1 km, 5 km, 10 km (not 250 m) \cr
    250 m \tab 500 m, 1 km, 5 km, 10 km \cr
    500 m \tab 1 km, 5 km, 10 km \cr
    1 km \tab 5 km, 10 km \cr
